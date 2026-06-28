@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -12,6 +13,8 @@
  */
 
 namespace Horde\Refactor;
+
+use InvalidArgumentException;
 
 /**
  * Refactoring configuration.
@@ -43,7 +46,7 @@ class Config
      *
      * @var array
      */
-    protected $_config = array();
+    protected $_config = [];
 
     /**
      * Constructor.
@@ -56,10 +59,10 @@ class Config
             return;
         }
         if (!file_exists($file)) {
-            throw new \InvalidArgumentException("$file not found");
+            throw new InvalidArgumentException("$file not found");
         }
         if (!is_readable($file)) {
-            throw new \InvalidArgumentException("Reading of $file not allowed");
+            throw new InvalidArgumentException("Reading of $file not allowed");
         }
         include $file;
         if (!isset($config)) {
@@ -87,7 +90,7 @@ class Config
      * @param string $class  Class name to load.
      * @param array $config  Class configuration.
      */
-    protected function _loadClass($class, array $config = array())
+    protected function _loadClass($class, array $config = [])
     {
         $className = '\\Horde\\Refactor\\Config\\' . $class;
         if (!class_exists($className)) {

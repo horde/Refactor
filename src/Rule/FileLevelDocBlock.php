@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -59,14 +60,14 @@ class FileLevelDocBlock extends Rule
     /**
      * The first DocBlock.
      *
-     * @var \phpDocumentor\Reflection\DocBlock
+     * @var DocBlock
      */
     protected $_firstBlock;
 
     /**
      * The second DocBlock.
      *
-     * @var \phpDocumentor\Reflection\DocBlock
+     * @var DocBlock
      */
     protected $_secondBlock;
 
@@ -75,12 +76,12 @@ class FileLevelDocBlock extends Rule
      *
      * @var array
      */
-    protected $_extracted = array();
+    protected $_extracted = [];
 
     /**
      * Autoload necessary libraries.
      */
-    static public function autoload()
+    public static function autoload()
     {
         if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
             require_once __DIR__ . '/../vendor/autoload.php';
@@ -110,10 +111,10 @@ class FileLevelDocBlock extends Rule
 
         // Check if we have DocBlocks at all.
         if (!$this->_tokens->find(
-                T_DOC_COMMENT,
-                null,
-                array('allowed' => array(T_WHITESPACE, T_OPEN_TAG))
-            )) {
+            T_DOC_COMMENT,
+            null,
+            ['allowed' => [T_WHITESPACE, T_OPEN_TAG]]
+        )) {
             $this->_addEmptyBlocks();
             return;
         }
@@ -125,12 +126,12 @@ class FileLevelDocBlock extends Rule
         $separator = $this->_tokens->key();
         $emptyLine = $this->_tokens->matches(T_WHITESPACE, "\n\n");
         $this->_tokens->skipWhitespace();
-        while ($this->_tokens->matches(T_NAMESPACE) ||
-               $this->_tokens->matches(T_USE) ||
-               $this->_tokens->matches(T_INCLUDE) ||
-               $this->_tokens->matches(T_INCLUDE_ONCE) ||
-               $this->_tokens->matches(T_REQUIRE) ||
-               $this->_tokens->matches(T_REQUIRE_ONCE)) {
+        while ($this->_tokens->matches(T_NAMESPACE)
+               || $this->_tokens->matches(T_USE)
+               || $this->_tokens->matches(T_INCLUDE)
+               || $this->_tokens->matches(T_INCLUDE_ONCE)
+               || $this->_tokens->matches(T_REQUIRE)
+               || $this->_tokens->matches(T_REQUIRE_ONCE)) {
             $this->_tokens->find(';');
             $this->_tokens->skipWhitespace();
         }
@@ -177,10 +178,10 @@ class FileLevelDocBlock extends Rule
             $new .= "\n";
         }
         $this->_tokens->next();
-        $tags = array();
+        $tags = [];
         foreach ($this->_config->fileTags as $key => $value) {
             if (!is_array($value)) {
-                $value = array($value);
+                $value = [$value];
             }
             foreach ($value as $v) {
                 $tags[] = TagFactory::create($key, $this->_fillTemplate($v));
@@ -195,7 +196,7 @@ class FileLevelDocBlock extends Rule
         );
         foreach ($this->_config->classTags as $key => $value) {
             if (!is_array($value)) {
-                $value = array($value);
+                $value = [$value];
             }
             foreach ($value as $v) {
                 $docblock->appendTag(
@@ -204,7 +205,7 @@ class FileLevelDocBlock extends Rule
             }
         }
         $new .= "\n\n" . $serializer->getDocComment($docblock) . "\n";
-        $this->_tokens = $this->_tokens->insert(array($new));
+        $this->_tokens = $this->_tokens->insert([$new]);
     }
 
     /**
@@ -213,10 +214,10 @@ class FileLevelDocBlock extends Rule
     protected function _checkDocBlocks()
     {
         // Checking for different tags.
-        $tags = array();
+        $tags = [];
         foreach ($this->_firstBlock->getTags() as $tag) {
             if (!isset($tags[$tag->getName()])) {
-                $tags[$tag->getName()] = array();
+                $tags[$tag->getName()] = [];
             }
             $tags[$tag->getName()][] = $tag->getContent();
         }
@@ -244,26 +245,26 @@ class FileLevelDocBlock extends Rule
     protected function _checkDocBlock($which)
     {
         switch ($which) {
-        case 'file';
-            $warn = Translation::t("file-level");
-            $pos = $this->_first;
-            $docblock = $this->_firstBlock;
-            $other = 'class';
-            $otherWarn = Translation::t("class-level");
-            $otherPos = $this->_second;
-            $otherBlock = $this->_secondBlock;
-            break;
-        case 'class':
-            $warn = Translation::t("class-level");
-            $pos = $this->_second;
-            $docblock = $this->_secondBlock;
-            $other = 'file';
-            $otherWarn = Translation::t("file-level");
-            $otherPos = $this->_first;
-            $otherBlock = $this->_firstBlock;
-            break;
-        default:
-            throw new InvalidArgumentException();
+            case 'file':
+                $warn = Translation::t("file-level");
+                $pos = $this->_first;
+                $docblock = $this->_firstBlock;
+                $other = 'class';
+                $otherWarn = Translation::t("class-level");
+                $otherPos = $this->_second;
+                $otherBlock = $this->_secondBlock;
+                break;
+            case 'class':
+                $warn = Translation::t("class-level");
+                $pos = $this->_second;
+                $docblock = $this->_secondBlock;
+                $other = 'file';
+                $otherWarn = Translation::t("file-level");
+                $otherPos = $this->_first;
+                $otherBlock = $this->_firstBlock;
+                break;
+            default:
+                throw new InvalidArgumentException();
         }
 
         $serializer = new Serializer();
@@ -273,14 +274,17 @@ class FileLevelDocBlock extends Rule
         $text = $docblock->getText();
         if ($this->_config->{$which . 'StripText'}) {
             $text = trim(preg_replace(
-                $this->_config->{$which . 'StripText'}, '', $text
+                $this->_config->{$which . 'StripText'},
+                '',
+                $text
             ));
         }
         $text = $this->_stripIncorrectText($text, $other);
         if ($text != $docblock->getText()) {
             $this->addWarning(sprintf(
                 Translation::t("The %s DocBlock contains text that should be in the %s DocBlock"),
-                $warn, $otherWarn
+                $warn,
+                $otherWarn
             ));
             $docblock->setText($text);
             $update = true;
@@ -288,15 +292,15 @@ class FileLevelDocBlock extends Rule
 
         // Checking the summary.
         if (!preg_match(
-                $this->_config->{$which . 'SummaryRegexp'},
-                $docblock->getShortDescription()
-            )) {
+            $this->_config->{$which . 'SummaryRegexp'},
+            $docblock->getShortDescription()
+        )) {
             $this->addWarning(sprintf(
                 Translation::t("The %s DocBlock summary is not valid"),
                 $warn
             ));
-            if (strlen($docblock->getShortDescription()) &&
-                $which == 'file') {
+            if (strlen($docblock->getShortDescription())
+                && $which == 'file') {
                 // Move the file-level descriptions to the class level.
                 if (strpos($otherBlock->getText(), $docblock->getText()) === false) {
                     $otherBlock = $this->_getDocBlock(
@@ -304,14 +308,16 @@ class FileLevelDocBlock extends Rule
                         $otherBlock->getTags()
                     );
                     $this->_tokens = $this->_tokens->splice(
-                        $otherPos, 1, array($serializer->getDocComment($otherBlock))
+                        $otherPos,
+                        1,
+                        [$serializer->getDocComment($otherBlock)]
                     );
                     $this->_secondBlock = $otherBlock;
                 }
                 $docblock = $this->_getDocBlock('', $docblock->getTags());
             }
-            if (!strlen($docblock->getShortDescription()) &&
-                strlen($this->_config->{$which . 'Summary'})) {
+            if (!strlen($docblock->getShortDescription())
+                && strlen($this->_config->{$which . 'Summary'})) {
                 $docblock->setText(
                     $this->_fillTemplate($this->_config->{$which . 'Summary'})
                     . "\n\n" . $docblock->getLongDescription()
@@ -322,9 +328,9 @@ class FileLevelDocBlock extends Rule
 
         // Checking the description.
         if (!preg_match(
-                $this->_config->{$which . 'DescriptionRegexp'},
-                $docblock->getLongDescription()
-            )) {
+            $this->_config->{$which . 'DescriptionRegexp'},
+            $docblock->getLongDescription()
+        )) {
             $this->addWarning(sprintf(
                 Translation::t("The %s DocBlock description is not valid"),
                 $warn
@@ -342,10 +348,10 @@ class FileLevelDocBlock extends Rule
         }
 
         // Checking for duplicate tags.
-        $tags = array();
+        $tags = [];
         foreach ($docblock->getTags() as $tag) {
             if (!isset($tags[$tag->getName()])) {
-                $tags[$tag->getName()] = array();
+                $tags[$tag->getName()] = [];
             }
             $tags[$tag->getName()][] = $tag->getContent();
         }
@@ -353,12 +359,13 @@ class FileLevelDocBlock extends Rule
             if (count($values) != count(array_unique($values))) {
                 $this->addWarning(sprintf(
                     Translation::t("The %s DocBlock contains duplicate @%s tags"),
-                    $warn, $name
+                    $warn,
+                    $name
                 ));
                 $values = array_unique($values);
             }
         }
-        $newtags = array();
+        $newtags = [];
         foreach ($tags as $name => $namedTags) {
             foreach ($namedTags as $value) {
                 $newtags[] = TagFactory::create($name, $value);
@@ -384,11 +391,12 @@ class FileLevelDocBlock extends Rule
                     $tags = array_merge($tags, $otherBlock->getTagsByName($tag));
                 } else {
                     if (!is_array($value)) {
-                        $value = array($value);
+                        $value = [$value];
                     }
                     foreach ($value as $v) {
                         $tags[] = TagFactory::create(
-                            $tag, $this->_fillTemplate($v)
+                            $tag,
+                            $this->_fillTemplate($v)
                         );
                     }
                 }
@@ -400,13 +408,13 @@ class FileLevelDocBlock extends Rule
         }
 
         // Checking for forbidden tags.
-        $tags = array();
+        $tags = [];
         foreach ($docblock->getTags() as $tag) {
             if (isset($this->_config->{$which . 'ForbiddenTags'}[$tag->getName()])) {
                 $test = $this->_config->{$which . 'ForbiddenTags'}[$tag->getName()];
-                if (($test instanceof Regexp &&
-                     $test->matches($tag->getContent())) ||
-                    (!($test instanceof Regexp) && $test)) {
+                if (($test instanceof Regexp
+                     && $test->matches($tag->getContent()))
+                    || (!($test instanceof Regexp) && $test)) {
                     $this->addWarning(
                         sprintf(
                             Translation::t("The %s DocBlock tags should not include: "),
@@ -427,10 +435,10 @@ class FileLevelDocBlock extends Rule
         }
 
         // Update tags order.
-        $tags = array();
+        $tags = [];
         $oldTags = $docblock->getTags();
         foreach (array_keys($this->_config->{$which . 'Tags'}) as $tagName) {
-            $tmp = array();
+            $tmp = [];
             foreach ($oldTags as $tag) {
                 if ($tag->getName() == $tagName) {
                     $tags[] = $tag;
@@ -451,7 +459,9 @@ class FileLevelDocBlock extends Rule
         // Update DocBlock if necessary.
         if ($update) {
             $this->_tokens = $this->_tokens->splice(
-                $pos, 1, array($serializer->getDocComment($docblock))
+                $pos,
+                1,
+                [$serializer->getDocComment($docblock)]
             );
         }
     }
@@ -473,17 +483,17 @@ class FileLevelDocBlock extends Rule
         $this->_tokens = $this->_tokens->splice(
             $this->_first,
             1,
-            array($serializer->getDocComment($this->_firstBlock))
+            [$serializer->getDocComment($this->_firstBlock)]
         );
         $this->_secondBlock = $this->_firstBlock;
 
-        $tags = array();
+        $tags = [];
         foreach ($this->_config->fileTags as $key => $value) {
             if ($classTags = $this->_firstBlock->getTagsByName($key)) {
                 $tags = array_merge($tags, $classTags);
             } else {
                 if (!is_array($value)) {
-                    $value = array($value);
+                    $value = [$value];
                 }
                 foreach ($value as $v) {
                     $tags[] = TagFactory::create($key, $this->_fillTemplate($v));
@@ -493,10 +503,10 @@ class FileLevelDocBlock extends Rule
 
         $fileDocBlock = $this->_getFileLevelDocBlock($tags);
         $this->_tokens->seek($this->_first);
-        $this->_tokens = $this->_tokens->insert(array(
+        $this->_tokens = $this->_tokens->insert([
             $serializer->getDocComment($fileDocBlock),
-            "\n\n"
-        ));
+            "\n\n",
+        ]);
         $this->_firstBlock = $fileDocBlock;
         $this->_second = $this->_first + 2;
     }
@@ -514,10 +524,10 @@ class FileLevelDocBlock extends Rule
     {
         return trim(
             str_replace(
-                array(
+                [
                     $this->_config->{$which . 'Summary'},
-                    $this->_config->{$which . 'Description'}
-                ),
+                    $this->_config->{$which . 'Description'},
+                ],
                 '',
                 $text
             )
@@ -527,9 +537,9 @@ class FileLevelDocBlock extends Rule
     /**
      * Builds a default file-level DocBlock.
      *
-     * @param \phpDocumentor\Reflection\DocBlock\Tag[] $tags Tags to add.
+     * @param DocBlock\Tag[] $tags Tags to add.
      *
-     * @return \phpDocumentor\Reflection\DocBlock  A file-level DocBlock.
+     * @return DocBlock  A file-level DocBlock.
      */
     protected function _getFileLevelDocBlock(array $tags)
     {
@@ -543,13 +553,13 @@ class FileLevelDocBlock extends Rule
     /**
      * Builds a DocBlock.
      *
-     * @param \phpDocumentor\Reflection\DocBlock|string $descriptions
+     * @param DocBlock|string $descriptions
      *     The DocBlock summary and description or the DocBlock to pull those
      *     from.
-     * @param \phpDocumentor\Reflection\DocBlock\Tag[] $tags
+     * @param DocBlock\Tag[] $tags
      *     Tags to add.
      *
-     * @return \phpDocumentor\Reflection\DocBlock  A DocBlock.
+     * @return DocBlock  A DocBlock.
      */
     protected function _getDocBlock($descriptions, array $tags)
     {
@@ -573,15 +583,15 @@ class FileLevelDocBlock extends Rule
      * Parses any information out of the "other" block that might be required
      * later.
      *
-     * @param \phpDocumentor\Reflection\DocBlock $block  A DocBlock.
+     * @param DocBlock $block  A DocBlock.
      * @param string $which  Which DocBlock to verify, either 'file' or 'class'.
      */
     protected function _processDocBlockText($block, $which)
     {
         $update = $which == 'file' ? 'class' : 'file';
-        foreach (array('Summary', 'Description') as $what) {
-            if ($this->_config->{$update . $what . 'ExtractRegexp'} != '//' &&
-                preg_match(
+        foreach (['Summary', 'Description'] as $what) {
+            if ($this->_config->{$update . $what . 'ExtractRegexp'} != '//'
+                && preg_match(
                     $this->_config->{$update . $what . 'ExtractRegexp'},
                     $block->getText(),
                     $match
@@ -597,11 +607,11 @@ class FileLevelDocBlock extends Rule
      * Parses any information out of the block that might be required later,
      * and checks for different tag contents if processing the second block.
      *
-     * @param \phpDocumentor\Reflection\DocBlock $block  A DocBlock.
+     * @param DocBlock $block  A DocBlock.
      */
     protected function _processDocBlock($block)
     {
-        foreach (array('license', 'licenseUrl', 'year') as $property) {
+        foreach (['license', 'licenseUrl', 'year'] as $property) {
             if (preg_match($this->_config->{$property . 'ExtractRegexp'}, $block->getText(), $match)) {
                 $this->_config->$property = $match[1];
                 $this->_extracted[$property] = true;
@@ -614,25 +624,25 @@ class FileLevelDocBlock extends Rule
             );
         }
         if ($tags = $block->getTagsByName('copyright')) {
-            $tmp = array();
+            $tmp = [];
             foreach ($tags as $tag) {
                 $copyright = $tag->getContent();
-                if (isset($this->_extracted['copyright']) &&
-                    !isset($this->_extracted['copyright'][$copyright])) {
+                if (isset($this->_extracted['copyright'])
+                    && !isset($this->_extracted['copyright'][$copyright])) {
                     throw new Exception\StopProcessing(Translation::t(
                         "The @copyright tags are different from the copyright header"
                     ));
                 }
                 $tmp[] = $copyright;
                 $copyright = explode(' ', $copyright, 2);
-                if (count($copyright) == 2 &&
-                    strpos($this->_config->fileSummary, $copyright[1]) !== false) {
+                if (count($copyright) == 2
+                    && strpos($this->_config->fileSummary, $copyright[1]) !== false) {
                     $this->_config->year = $copyright[0];
                     break;
                 }
             }
-            if (isset($this->_extracted['copyright']) &&
-                $this->_extracted['copyright'] != array_flip($tmp)) {
+            if (isset($this->_extracted['copyright'])
+                && $this->_extracted['copyright'] != array_flip($tmp)) {
                 throw new Exception\StopProcessing(Translation::t(
                     "The @copyright tags are different from the copyright header"
                 ));
@@ -646,14 +656,14 @@ class FileLevelDocBlock extends Rule
             }
             $license = explode(' ', $tags[0]->getContent(), 2);
             if (count($license) == 2) {
-                if (isset($this->_extracted['licenseUrl']) &&
-                    $this->_extracted['licenseUrl'] != $license[0]) {
+                if (isset($this->_extracted['licenseUrl'])
+                    && $this->_extracted['licenseUrl'] != $license[0]) {
                     throw new Exception\StopProcessing(Translation::t(
                         "The @license tag URL is different from the license URL in the header"
                     ));
                 }
-                if (isset($this->_extracted['license']) &&
-                    $this->_extracted['license'] != $license[1]) {
+                if (isset($this->_extracted['license'])
+                    && $this->_extracted['license'] != $license[1]) {
                     throw new Exception\StopProcessing(Translation::t(
                         "The @license tag name is different from the license name in the header"
                     ));
@@ -674,16 +684,16 @@ class FileLevelDocBlock extends Rule
     protected function _fillTemplate($template)
     {
         return str_replace(
-            array(
+            [
                 '%year%',
                 '%license%',
                 '%licenseUrl%',
-            ),
-            array(
+            ],
+            [
                 $this->_config->year,
                 $this->_config->license,
                 $this->_config->licenseUrl,
-            ),
+            ],
             $template
         );
     }

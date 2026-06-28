@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -13,6 +14,8 @@
 
 namespace Horde\Refactor;
 
+use Horde_Translation_Autodetect;
+
 /**
  * Translation wrapper class for Horde\Refactor.
  *
@@ -22,7 +25,7 @@ namespace Horde\Refactor;
  * @license   http://www.horde.org/licenses/bsd BSD
  * @package   Refactor
  */
-class Translation extends \Horde_Translation_Autodetect
+class Translation extends Horde_Translation_Autodetect
 {
     /**
      * The translation domain

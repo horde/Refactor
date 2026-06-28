@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -29,7 +30,7 @@ class TagFactory
      *     handles it as an array value. The class is expected to inherit this
      *     class.
      */
-    protected static $_tagHandlerMappings = array(
+    protected static $_tagHandlerMappings = [
         'author'
             => '\phpDocumentor\Reflection\DocBlock\Tag\AuthorTag',
         'covers'
@@ -67,8 +68,8 @@ class TagFactory
         'var'
             => '\phpDocumentor\Reflection\DocBlock\Tag\VarTag',
         'version'
-            => '\phpDocumentor\Reflection\DocBlock\Tag\VersionTag'
-    );
+            => '\phpDocumentor\Reflection\DocBlock\Tag\VersionTag',
+    ];
 
     /**
      * Factory method responsible for instantiating the correct sub type.

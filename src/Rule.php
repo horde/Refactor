@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -48,7 +49,7 @@ abstract class Rule
      *
      * @var string[]
      */
-    protected $_warnings = array();
+    protected $_warnings = [];
 
     /**
      * Constructor.
@@ -68,7 +69,7 @@ abstract class Rule
     /**
      * Applies the actual refactoring to the tokenized code.
      *
-     * @throws \Horde\Refactor\Exception\StopProcessing on unrecoverable error.
+     * @throws Exception\StopProcessing on unrecoverable error.
      */
     abstract public function run();
 
@@ -79,7 +80,7 @@ abstract class Rule
      */
     public function dump()
     {
-        return (string)$this->_tokens;
+        return (string) $this->_tokens;
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -86,19 +87,19 @@ did not receive this file, see %licenseUrl%.';
      *
      * @var string
      */
-    public $fileTags = array(
+    public $fileTags = [
         'author' => '',
         'category' => 'Horde',
         'license' => '%licenseUrl% %license%',
         'package' => '',
-    );
+    ];
 
     /**
      * Forbidden tags for file-level DocBlocks.
      *
      * @var string
      */
-    public $fileForbiddenTags = array('copyright' => true);
+    public $fileForbiddenTags = ['copyright' => true];
 
     /**
      * Default summary for new, empty class-level DocBlocks.
@@ -156,20 +157,20 @@ did not receive this file, see %licenseUrl%.';
      *
      * @var string
      */
-    public $classTags = array(
+    public $classTags = [
         'author' => '',
         'category' => 'Horde',
-        'copyright' => array('%year% Horde LLC'),
+        'copyright' => ['%year% Horde LLC'],
         'license' => '%licenseUrl% %license%',
         'package' => '',
-    );
+    ];
 
     /**
      * Forbidden tags for class-level DocBlocks.
      *
      * @var string
      */
-    public $classForbiddenTags = array();
+    public $classForbiddenTags = [];
 
     /**
      * Regular expression to extract copyrights from description.
@@ -225,27 +226,29 @@ did not receive this file, see %licenseUrl%.';
      *
      * @param array $params  Configuration parameters.
      */
-    public function __construct(array $params = array())
+    public function __construct(array $params = [])
     {
         $stripRegexp = new Regexp('/^PHP version .*$/im');
         $linkRegexp = new Regexp('|^https?://pear\.horde\.org|');
         $params = array_merge(
-            array(
+            [
                 'year' => date('Y'),
                 'fileStripText' => $stripRegexp,
                 'fileForbiddenTags' => array_merge(
-                    $this->fileForbiddenTags, array('link' => $linkRegexp)
+                    $this->fileForbiddenTags,
+                    ['link' => $linkRegexp]
                 ),
                 'classStripText' => $stripRegexp,
                 'classForbiddenTags' => array_merge(
-                    $this->classForbiddenTags, array('link' => $linkRegexp)
+                    $this->classForbiddenTags,
+                    ['link' => $linkRegexp]
                 ),
-            ),
+            ],
             $params
         );
         parent::__construct($params);
-        foreach (array('file', 'class') as $where) {
-            foreach (array('Summary', 'Description') as $what) {
+        foreach (['file', 'class'] as $where) {
+            foreach (['Summary', 'Description'] as $what) {
                 if (is_null($this->{$where . $what . 'ExtractRegexp'})) {
                     $this->{$where . $what . 'ExtractRegexp'} = $this->{$where . $what . 'Regexp'};
                 }

@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -15,6 +16,7 @@
 namespace Horde\Refactor;
 
 use Horde\Refactor\Config;
+use Horde_Test_Case;
 
 /**
  * Tests the rule configuration.
@@ -25,8 +27,9 @@ use Horde\Refactor\Config;
  * @license    http://www.horde.org/licenses/bsd BSD
  * @package    Refactor
  * @subpackage UnitTests
+ * @coversNothing
  */
-class ConfigTest extends \Horde_Test_Case
+class ConfigTest extends Horde_Test_Case
 {
     protected $tmpfile;
 

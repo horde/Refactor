@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -15,6 +16,7 @@ namespace Horde\Refactor;
 
 use Horde\Refactor\Exception;
 use Horde\Refactor\Regexp;
+use ArrayIterator;
 
 /**
  * Custom ArrayIterator implementation representing the tokens.
@@ -38,7 +40,7 @@ use Horde\Refactor\Regexp;
  * @license   http://www.horde.org/licenses/bsd BSD
  * @package   Refactor
  */
-class Tokens extends \ArrayIterator
+class Tokens extends ArrayIterator
 {
     /**
      * Moves the iterator to previous entry.
@@ -51,7 +53,7 @@ class Tokens extends \ArrayIterator
     /**
      * Seeks to a certain string or token.
      *
-     * @param string|integer|\Horde\Refactor\Regexp $token
+     * @param string|integer|Regexp $token
      *        Token to search for. One of the T_* token constants or a plain
      *        string. See token_get_all().
      * @param string $term           If $token is a token that can have
@@ -64,12 +66,12 @@ class Tokens extends \ArrayIterator
      *
      * @return boolean  Whether the token was found.
      */
-    public function find($token, $term = null, $opts = array())
+    public function find($token, $term = null, $opts = [])
     {
         $opts = array_merge(
-            array(
+            [
                 'backward' => false,
-            ),
+            ],
             $opts
         );
 
@@ -77,8 +79,8 @@ class Tokens extends \ArrayIterator
             if ($this->matches($token, $term)) {
                 return true;
             }
-            if (!empty($opts['allowed']) &&
-                !in_array(is_array($this->current()) ? $this->current()[0] : $this->current(), $opts['allowed'], true)) {
+            if (!empty($opts['allowed'])
+                && !in_array(is_array($this->current()) ? $this->current()[0] : $this->current(), $opts['allowed'], true)) {
                 return false;
             }
             if ($opts['backward']) {
@@ -102,7 +104,7 @@ class Tokens extends \ArrayIterator
      * @param string $name    Name to search for.
      *
      * @return boolean  Whether the token was found.
-     * @throws \Horde\Refactor\Exception\UnexpectedToken
+     * @throws Exception\UnexpectedToken
      */
     public function findConstruct($token, $name)
     {
@@ -130,23 +132,23 @@ class Tokens extends \ArrayIterator
      */
     public function findFunctionTokens()
     {
-        $whitelist = array(
+        $whitelist = [
             T_PUBLIC, T_PROTECTED, T_PRIVATE, T_ABSTRACT, T_FINAL, T_STATIC,
-            T_DOC_COMMENT, T_COMMENT
-        );
+            T_DOC_COMMENT, T_COMMENT,
+        ];
         $pos = $this->key();
 
         // Find the "function" keyword.
-        if (!$this->find(T_FUNCTION, null, array('backward' => true))) {
+        if (!$this->find(T_FUNCTION, null, ['backward' => true])) {
             throw new Exception\NotFound(T_FUNCTION);
         }
 
         // Skip all function-related keywords and docs.
         $this->previous();
-        while ($this->valid() &&
-               ($this->matchesWhitespace() ||
-                (is_array($this->current()) &&
-                 in_array($this->current()[0], $whitelist)))) {
+        while ($this->valid()
+               && ($this->matchesWhitespace()
+                || (is_array($this->current())
+                 && in_array($this->current()[0], $whitelist)))) {
             $this->previous();
         }
         if ($this->valid()) {
@@ -164,7 +166,7 @@ class Tokens extends \ArrayIterator
         $this->skipWhitespace();
         $this->previous();
 
-        return array($start, $this->key());
+        return [$start, $this->key()];
     }
 
     /**
@@ -202,14 +204,14 @@ class Tokens extends \ArrayIterator
      *                           current token.
      * @param boolean $backward  Traverse backwards through the tokens.
      *
-     * @throws \Horde\Refactor\Exception\UnexpectedToken if the current token
+     * @throws Exception\UnexpectedToken if the current token
      *         is not a bracket and $bracket wasn't specified.
-     * @throws \Horde\Refactor\Exception\NotFound if the matching backet wasn't
+     * @throws Exception\NotFound if the matching backet wasn't
      *         found.
      */
     public function findMatchingBracket($bracket = null, $backward = false)
     {
-        $matches = array(
+        $matches = [
             '(' => ')',
             ')' => '(',
             '{' => '}',
@@ -218,7 +220,7 @@ class Tokens extends \ArrayIterator
             '>' => '<',
             '[' => ']',
             ']' => '[',
-        );
+        ];
 
         if (!$bracket) {
             $bracket = $this->current();
@@ -241,11 +243,11 @@ class Tokens extends \ArrayIterator
                 }
                 $level--;
             }
-            if ($this->current() === $bracket ||
-                ($bracket == '{' && is_array($this->current()) &&
-                 ($this->current()[0] == T_CURLY_OPEN ||
-                  $this->current()[0] == T_DOLLAR_OPEN_CURLY_BRACES ||
-                  $this->current()[0] == T_STRING_VARNAME))) {
+            if ($this->current() === $bracket
+                || ($bracket == '{' && is_array($this->current())
+                 && ($this->current()[0] == T_CURLY_OPEN
+                  || $this->current()[0] == T_DOLLAR_OPEN_CURLY_BRACES
+                  || $this->current()[0] == T_STRING_VARNAME))) {
                 $level++;
             }
             if ($backward) {
@@ -275,10 +277,10 @@ class Tokens extends \ArrayIterator
     /**
      * Returns whether the current token matches a certain string or token.
      *
-     * @param string|integer|\Horde\Refactor\Regexp $token
+     * @param string|integer|Regexp $token
      *     Token to search for. One of the T_* token constants or a plain
      *     string. See token_get_all().
-     * @param string|\Horde\Refactor\Regexp $term
+     * @param string|Regexp $term
      *     If $token is a token that can have individual content, the term to
      *     match the content against.
      *
@@ -328,9 +330,9 @@ class Tokens extends \ArrayIterator
     public function matchesAll(array $tokens)
     {
         $pos = $this->key();
-        while ($this->valid() &&
-               $token = array_shift($tokens)) {
-            if (!call_user_func_array(array($this, 'matches'), $token)) {
+        while ($this->valid()
+               && $token = array_shift($tokens)) {
+            if (!call_user_func_array([$this, 'matches'], $token)) {
                 $this->seek($pos);
                 return false;
             }
@@ -370,7 +372,7 @@ class Tokens extends \ArrayIterator
      *               extracted tokens, but a new iterator with the tokens
      *               replaced.
      */
-    public function splice($offset, $length = null, $replacement = array())
+    public function splice($offset, $length = null, $replacement = [])
     {
         if (is_null($length)) {
             $length = $this->count();

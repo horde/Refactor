@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -12,6 +13,7 @@
  */
 
 namespace Horde\Refactor\Exception;
+
 use Horde\Refactor\Exception;
 use Horde\Refactor\Translation;
 
@@ -42,7 +44,8 @@ class UnexpectedToken extends Exception
             $name = $token;
         }
         $message = sprintf(
-            Translation::t("Unexpected Token \"%s\""), $name
+            Translation::t("Unexpected Token \"%s\""),
+            $name
         );
         parent::__construct($message);
         $this->details = $token;

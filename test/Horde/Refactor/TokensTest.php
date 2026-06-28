@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -17,6 +18,7 @@ namespace Horde\Refactor;
 use Horde\Refactor\Exception;
 use Horde\Refactor\Regexp;
 use Horde\Refactor\Tokens;
+use Horde_Test_Case;
 
 /**
  * Tests the tokenizer.
@@ -27,8 +29,9 @@ use Horde\Refactor\Tokens;
  * @license    http://www.horde.org/licenses/bsd BSD
  * @package    Refactor
  * @subpackage UnitTests
+ * @coversNothing
  */
-class TokensTest extends \Horde_Test_Case
+class TokensTest extends Horde_Test_Case
 {
     protected $tokens;
 
@@ -39,13 +42,13 @@ class TokensTest extends \Horde_Test_Case
     public function testInvalidFunction()
     {
         $tokens = new Tokens($this->tokens);
-        $query = array(
-            array(T_FUNCTION),
-            array(T_WHITESPACE),
-            array(T_STRING, 'broken')
-        );
-        while ($tokens->valid() &&
-               !$tokens->matchesAll($query)) {
+        $query = [
+            [T_FUNCTION],
+            [T_WHITESPACE],
+            [T_STRING, 'broken'],
+        ];
+        while ($tokens->valid()
+               && !$tokens->matchesAll($query)) {
             $tokens->next();
         }
         $tokens->next();
@@ -129,7 +132,7 @@ class TokensTest extends \Horde_Test_Case
 
     public function testMatchesInvalid()
     {
-        $tokens = new Tokens(array());
+        $tokens = new Tokens([]);
         $tokens->next();
         $this->assertFalse($tokens->valid());
         $this->assertFalse($tokens->matches(''));
@@ -165,28 +168,28 @@ class TokensTest extends \Horde_Test_Case
     {
         $this->tokens = token_get_all(
             <<<PHPCODE
-<?php
-/**
- * File-level DocBlock.
- *
- * Description.
- */
+                <?php
+                /**
+                 * File-level DocBlock.
+                 *
+                 * Description.
+                 */
 
-/**
- * Class-level DocBlock.
- *
- * Description.
- */
-class Foo extends Bar
-{
-    function()
-    {
-        echo "";
-    }
+                /**
+                 * Class-level DocBlock.
+                 *
+                 * Description.
+                 */
+                class Foo extends Bar
+                {
+                    function()
+                    {
+                        echo "";
+                    }
 
-    function broken()
-}
-PHPCODE
+                    function broken()
+                }
+                PHPCODE
         );
     }
 }

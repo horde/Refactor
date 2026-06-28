@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -25,6 +26,4 @@ use Horde\Refactor\Exception;
  * @license   http://www.horde.org/licenses/bsd BSD
  * @package   Refactor
  */
-class StopProcessing extends Exception
-{
-}
+class StopProcessing extends Exception {}

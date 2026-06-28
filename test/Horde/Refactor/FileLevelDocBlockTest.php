@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -16,6 +17,7 @@ namespace Horde\Refactor;
 
 use Horde\Refactor\Config;
 use Horde\Refactor\Rule;
+use Horde_Test_Case;
 
 /**
  * Tests the FileLevelDocBlock refactoring rule.
@@ -26,8 +28,9 @@ use Horde\Refactor\Rule;
  * @license    http://www.horde.org/licenses/bsd BSD
  * @package    Refactor
  * @subpackage UnitTests
+ * @coversNothing
  */
-class FileLevelDocBlockTest extends \Horde_Test_Case
+class FileLevelDocBlockTest extends Horde_Test_Case
 {
     /**
      * @dataProvider getFileNames
@@ -41,7 +44,7 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
             __DIR__ . '/fixtures/FileLevelDocBlock/' . $file,
             $config
                 ? $config->FileLevelDocBlock
-                : new Config\FileLevelDocBlock(array('year' => 2017))
+                : new Config\FileLevelDocBlock(['year' => 2017])
         );
         $rule->run();
         $this->assertStringEqualsFile(
@@ -55,7 +58,7 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
     {
         $rule = new Rule\FileLevelDocBlock(
             __DIR__ . '/fixtures/FileLevelDocBlock/NoFileLevelDocBlock.php',
-            new Config\FileLevelDocBlock(array('year' => 2017))
+            new Config\FileLevelDocBlock(['year' => 2017])
         );
         $rule->run();
         $this->assertNull($rule->something);
@@ -67,14 +70,14 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
 
         $rule = new Rule\FileLevelDocBlock(
             __DIR__ . '/fixtures/FileLevelDocBlock/CorrectDocBlocks.php',
-            new Config\FileLevelDocBlock(array('year' => 2017))
+            new Config\FileLevelDocBlock(['year' => 2017])
         );
         $rule->run();
         $this->assertCount(0, $rule->warnings);
 
         $rule = new Rule\FileLevelDocBlock(
             __DIR__ . '/fixtures/FileLevelDocBlock/IncorrectDocBlocks.php',
-            new Config\FileLevelDocBlock(array('year' => 2017))
+            new Config\FileLevelDocBlock(['year' => 2017])
         );
         $rule->run();
         $warnings = $rule->warnings;
@@ -91,7 +94,7 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
             'The file-level DocBlock description is not valid',
             array_shift($warnings)
         );
-        foreach (array('author', 'category', 'license', 'package') as $warning => $tag) {
+        foreach (['author', 'category', 'license', 'package'] as $warning => $tag) {
             $this->assertEquals(
                 'The file-level DocBlock tags should include: ' . $tag,
                 array_shift($warnings)
@@ -105,7 +108,7 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
             'The class-level DocBlock contains duplicate @license tags',
             array_shift($warnings)
         );
-        foreach (array('author', 'category', 'copyright', 'package') as $warning => $tag) {
+        foreach (['author', 'category', 'copyright', 'package'] as $warning => $tag) {
             $this->assertEquals(
                 'The class-level DocBlock tags should include: ' . $tag,
                 array_shift($warnings)
@@ -160,19 +163,19 @@ class FileLevelDocBlockTest extends \Horde_Test_Case
 
     public function getFileNames()
     {
-        return array(
-            array('NoFileLevelDocBlock.php', false),
-            array('NoFileLevelDocBlock.php', true),
-            array('ClassLevelDocBlock.php', false),
-            array('ClassLevelDocBlockWithFileLevelDocs.php', false),
-            array('ExtractYearFixTagOrder.php', false),
-            array('OtherCopyright.php', false),
-            array('ClassLevelDocsInFileLevel.php', false),
-            array('ClassLevelDocsInFileLevelDuplicate.php', false),
-            array('FileLevelDocsInClassLevel.php', false),
-            array('RemoveForbiddenTags.php', false),
-            array('RemoveStripText.php', false),
-            array('MissingLinebreak.php', false),
-        );
+        return [
+            ['NoFileLevelDocBlock.php', false],
+            ['NoFileLevelDocBlock.php', true],
+            ['ClassLevelDocBlock.php', false],
+            ['ClassLevelDocBlockWithFileLevelDocs.php', false],
+            ['ExtractYearFixTagOrder.php', false],
+            ['OtherCopyright.php', false],
+            ['ClassLevelDocsInFileLevel.php', false],
+            ['ClassLevelDocsInFileLevelDuplicate.php', false],
+            ['FileLevelDocsInClassLevel.php', false],
+            ['RemoveForbiddenTags.php', false],
+            ['RemoveStripText.php', false],
+            ['MissingLinebreak.php', false],
+        ];
     }
 }

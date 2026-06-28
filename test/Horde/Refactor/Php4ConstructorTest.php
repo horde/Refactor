@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -16,6 +17,7 @@ namespace Horde\Refactor;
 
 use Horde\Refactor\Config;
 use Horde\Refactor\Rule;
+use Horde_Test_Case;
 
 /**
  * Tests the Php4Constructor refactoring rule.
@@ -26,8 +28,9 @@ use Horde\Refactor\Rule;
  * @license    http://www.horde.org/licenses/bsd BSD
  * @package    Refactor
  * @subpackage UnitTests
+ * @coversNothing
  */
-class Php4ConstructorTest extends \Horde_Test_Case
+class Php4ConstructorTest extends Horde_Test_Case
 {
     /**
      * @dataProvider getFileNames
@@ -47,10 +50,10 @@ class Php4ConstructorTest extends \Horde_Test_Case
 
     public function getFileNames()
     {
-        return array(
-            array('Php5Constructor.php', false),
-            array('Php4ConstructorOnly.php', true),
-            array('WrongConstructorOrder.php', false),
-        );
+        return [
+            ['Php5Constructor.php', false],
+            ['Php4ConstructorOnly.php', true],
+            ['WrongConstructorOrder.php', false],
+        ];
     }
 }

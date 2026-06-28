@@ -1,6 +1,7 @@
 <?php
+
 /**
- * Copyright 2017 Horde LLC (http://www.horde.org/)
+ * Copyright 2017-2026 Horde LLC (http://www.horde.org/)
  *
  * See the enclosed file LICENSE for license information (BSD). If you
  * did not receive this file, see http://www.horde.org/licenses/bsd.
@@ -18,6 +19,11 @@ use Horde\Refactor\Exception\StopProcessing;
 use Horde_Argv_Parser;
 use Horde_Argv_Option;
 use Horde_Cli;
+use FilesystemIterator;
+use Horde_Text_Diff;
+use Horde_Text_Diff_Renderer_Unified_Colored;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * Command line tool for refactoring of PHP code.
@@ -36,70 +42,70 @@ class Cli
     public static function main()
     {
         $parser = new Horde_Argv_Parser(
-            array('usage' => '%prog [OPTIONS] RefactoringFile.php RefactoringClass')
+            ['usage' => '%prog [OPTIONS] RefactoringFile.php RefactoringClass']
         );
         $parser->addOptions(
-            array(
+            [
                 new Horde_Argv_Option(
                     '-f',
                     '--file',
-                    array(
+                    [
                         'action' => 'store',
                         'help'   => 'File to be refactored',
-                    )
+                    ]
                 ),
                 new Horde_Argv_Option(
                     '-d',
                     '--directory',
-                    array(
+                    [
                         'action' => 'store',
                         'help'   => 'Directory to be recursively refactored',
-                    )
+                    ]
                 ),
                 new Horde_Argv_Option(
                     '-u',
                     '--update',
-                    array(
+                    [
                         'action' => 'store_true',
                         'help'   => 'Overwrite the refatored files',
-                    )
+                    ]
                 ),
                 new Horde_Argv_Option(
                     '-c',
                     '--config-file',
-                    array(
+                    [
                         'action' => 'store',
                         'help'   => 'Configuration file to use',
-                    )
+                    ]
                 ),
-            )
+            ]
         );
-        list($options, $arguments) = $parser->parseArgs();
+        [$options, $arguments] = $parser->parseArgs();
 
-        if ((!$options->file && !$options->directory) ||
-            count($arguments) != 2) {
+        if ((!$options->file && !$options->directory)
+            || count($arguments) != 2) {
             $parser->printHelp();
             return;
         }
 
         $cli = Horde_Cli::init();
         if (!$options->update) {
-            $renderer = new \Horde_Text_Diff_Renderer_Unified_Colored(
-                array('cli' => $cli)
+            $renderer = new Horde_Text_Diff_Renderer_Unified_Colored(
+                ['cli' => $cli]
             );
         }
         if ($options->file) {
-            $files = array($options->file);
+            $files = [$options->file];
             $header = 'Processing single file ' . $options->file;
         } else {
             $header = 'Processing directory ' . $options->directory;
-            $files = new \RecursiveIteratorIterator(
-                new \RecursiveDirectoryIterator(
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator(
                     $options->directory,
-                    \FilesystemIterator::CURRENT_AS_PATHNAME
-                    | \FilesystemIterator::SKIP_DOTS
+                    FilesystemIterator::CURRENT_AS_PATHNAME
+                    | FilesystemIterator::SKIP_DOTS
                 ),
-                \RecursiveIteratorIterator::LEAVES_ONLY
+                RecursiveIteratorIterator::LEAVES_ONLY
             );
         }
         $cli->writeln($cli->bold($cli->header($header, '=', '=')));
@@ -116,7 +122,8 @@ class Cli
             $cli->writeln(
                 $cli->header(
                     "Processing file\n" . $cli->color('cyan', $file),
-                    '-', '-'
+                    '-',
+                    '-'
                 )
             );
             $rule = new $class($file, $config->{$arguments[1]});
@@ -134,8 +141,8 @@ class Cli
             }
             $original = file($file, FILE_IGNORE_NEW_LINES);
             $refactored = explode("\n", trim($rule->dump()));
-            if (!array_diff($original, $refactored) &&
-                !array_diff($refactored, $original)) {
+            if (!array_diff($original, $refactored)
+                && !array_diff($refactored, $original)) {
                 $cli->writeln($cli->blue('Refactoring not necessary'));
                 continue;
             }
@@ -143,9 +150,9 @@ class Cli
                 file_put_contents($file, $rule->dump());
                 $cli->writeln($cli->green('Updated file'));
             } else {
-                $diff = new \Horde_Text_Diff(
+                $diff = new Horde_Text_Diff(
                     'auto',
-                    array($original, $refactored)
+                    [$original, $refactored]
                 );
                 $cli->writeln();
                 echo $renderer->render($diff);
