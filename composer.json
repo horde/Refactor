@@ -1,5 +1,4 @@
 {
-    "minimum-stability": "dev",
     "name": "horde/refactor",
     "description": "PHP code refactoring library",
     "type": "library",
@@ -12,19 +11,19 @@
             "role": "lead"
         }
     ],
-    "time": "2021-07-04",
+    "time": "2026-12-19",
     "repositories": [
         {
-            "type": "composer",
-            "url": "https://horde-satis.maintaina.com/"
+            "url": "https://horde",
+            "type": "pear"
         }
     ],
     "require": {
         "php": "^7.4 || ^8",
-        "horde/cli": "^3",
-        "horde/exception": "^3",
-        "horde/text_diff": "^3",
-        "horde/translation": "^3"
+        "pear-horde/cli": "^3",
+        "pear-horde/exception": "^3",
+        "pear-horde/text_diff": "^3",
+        "pear-horde/translation": "^3"
     },
     "require-dev": {},
     "suggest": {},
@@ -33,7 +32,20 @@
             "Horde\\Refactor\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Horde\\Refactor\\Test\\": "test/"
+        }
+    },
     "bin": [
         "bin/horde-refactor"
-    ]
+    ],
+    "config": {
+        "allow-plugins": {}
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-FRAMEWORK_6_1": "1.x-dev"
+        }
+    }
 }
